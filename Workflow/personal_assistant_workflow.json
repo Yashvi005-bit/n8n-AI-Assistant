@@ -1,0 +1,703 @@
+{
+    "name": "Personal Assistant workflow",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "YOUR_WEBHOOK_PATH",
+                "responseMode": "responseNode",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2.2,
+            "position": [
+                -720,
+                -208
+            ],
+            "id": "db9d5742-ffd6-4f48-b8ab-eff6e06bd0b7",
+            "name": "Webhook"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.body.message }}",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 3.1,
+            "position": [
+                -496,
+                -208
+            ],
+            "id": "91cd7b6c-405f-42ec-8b0b-de1451e83648",
+            "name": "AI Agent"
+        },
+        {
+            "parameters": {
+                "modelName": "models/gemini-2.5-flash",
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+            "typeVersion": 1.2,
+            "position": [
+                -976,
+                32
+            ],
+            "id": "e1a80fac-6c2e-4b77-86ea-530f876a2426",
+            "name": "Google Gemini Chat Model"
+        },
+        {
+            "parameters": {
+                "sessionIdType": "customKey",
+                "sessionKey": "chat-new-1",
+                "contextWindowLength": 15
+            },
+            "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+            "typeVersion": 1.4,
+            "position": [
+                -752,
+                48
+            ],
+            "id": "2243ebe1-8dc3-44d3-9234-fe29eb469d8a",
+            "name": "Simple Memory"
+        },
+        {
+            "parameters": {
+                "respondWith": "allIncomingItems",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1.5,
+            "position": [
+                -144,
+                -208
+            ],
+            "id": "17f981b1-d5fb-4bb6-a6da-fec61cde9d9a",
+            "name": "Respond to Webhook"
+        },
+        {
+            "parameters": {
+                "content": "## Capabilities to add\n1) Web Search\n2) Calender Access\n3) Gmail access\n4) Expense tracking - sheets access\n5) Notes creation inside google docs\n6) Task creation and deletion\n",
+                "height": 240
+            },
+            "type": "n8n-nodes-base.stickyNote",
+            "position": [
+                -1392,
+                -256
+            ],
+            "typeVersion": 1,
+            "id": "5d878ff8-74a2-4101-b659-4d8ef857c92c",
+            "name": "Sticky Note"
+        },
+        {
+            "parameters": {
+                "q": "={{ $fromAI('query', 'What should I search on Google?', 'string') }}",
+                "additionalFields": {},
+                "requestOptions": {}
+            },
+            "type": "n8n-nodes-serpapi.serpApiTool",
+            "typeVersion": 1,
+            "position": [
+                -416,
+                448
+            ],
+            "id": "e4f7bac7-f6e3-422f-8c57-41fc42cbca24",
+            "name": "Google search in SerpApi"
+        },
+        {
+            "parameters": {
+                "calendar": {
+                    "__rl": true,
+                    "value": "YOUR_CALENDAR_ID",
+                    "mode": "id"
+                },
+                "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Always provide the event start date and time in\nAsia/Kolkata timezone (IST, UTC+05:30).\n\nUse ISO 8601 format with an explicit +05:30 offset.\n\nExample:\n2026-12-30T10:00:00+05:30\n\nNever use UTC (Z) format.`, 'string') }}",
+                "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Always provide the event end date and time in\nAsia/Kolkata timezone (IST, UTC+05:30).\n\nUse ISO 8601 format with an explicit +05:30 offset.\n\nExample:\n2026-12-30T11:00:00+05:30\n\nNever use UTC (Z) format.`, 'string') }}",
+                "useDefaultReminders": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Use_Default_Reminders', ``, 'boolean') }}",
+                "additionalFields": {
+                    "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}"
+                }
+            },
+            "type": "n8n-nodes-base.googleCalendarTool",
+            "typeVersion": 1.4,
+            "position": [
+                144,
+                0
+            ],
+            "id": "7f6ba587-51b7-4eca-a26a-fb7af1fc5a8e",
+            "name": "Create an event in Google Calendar"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "calendar": {
+                    "__rl": true,
+                    "value": "YOUR_CALENDAR_ID",
+                    "mode": "id"
+                },
+                "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleCalendarTool",
+            "typeVersion": 1.4,
+            "position": [
+                320,
+                -16
+            ],
+            "id": "b65ed598-5cb1-4a79-9875-112357f9e78b",
+            "name": "Get an event in Google Calendar"
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "calendar": {
+                    "__rl": true,
+                    "value": "YOUR_CALENDAR_ID",
+                    "mode": "id"
+                },
+                "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+                "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+                "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleCalendarTool",
+            "typeVersion": 1.4,
+            "position": [
+                576,
+                -48
+            ],
+            "id": "aefa1654-c75f-4192-9e86-26c948a3ac94",
+            "name": "Get many events in Google Calendar"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}",
+                "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.gmailTool",
+            "typeVersion": 2.2,
+            "position": [
+                -816,
+                336
+            ],
+            "id": "b0f68c16-8953-462d-8d05-c56a16b818af",
+            "name": "Get single message gmail"
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+                "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+                "filters": {},
+                "options": {}
+            },
+            "type": "n8n-nodes-base.gmailTool",
+            "typeVersion": 2.2,
+            "position": [
+                -656,
+                336
+            ],
+            "id": "e484d531-fc73-4acc-bbf2-e79d1abfe1e0",
+            "name": "Get messages gmail"
+        },
+        {
+            "parameters": {
+                "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+                "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+                "emailType": "text",
+                "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+                "options": {
+                    "appendAttribution": false
+                }
+            },
+            "type": "n8n-nodes-base.gmailTool",
+            "typeVersion": 2.2,
+            "position": [
+                -512,
+                336
+            ],
+            "id": "c53cc0e5-44bc-4439-bfa0-8a4bcb01a0f8",
+            "name": "Send gmail"
+        },
+        {
+            "parameters": {},
+            "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+            "typeVersion": 1,
+            "position": [
+                -80,
+                448
+            ],
+            "id": "69082200-a103-4c81-809f-6f210085857c",
+            "name": "Calculator"
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "documentId": {
+                    "__rl": true,
+                    "value": "YOUR_SPREADSHEET_ID",
+                    "mode": "id"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "gid=0",
+                    "mode": "list",
+                    "cachedResultName": "Sheet1"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID', ``, 'string') }}",
+                        "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', ``, 'string') }}",
+                        "Expense_Cateogry": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expense_Cateogry', ``, 'string') }}",
+                        "Expense": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expense', ``, 'string') }}",
+                        "Remarks": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Remarks', ``, 'string') }}"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "ID",
+                            "displayName": "ID",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Date",
+                            "displayName": "Date",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Expense_Cateogry",
+                            "displayName": "Expense_Cateogry",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Expense",
+                            "displayName": "Expense",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Remarks",
+                            "displayName": "Remarks",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleSheetsTool",
+            "typeVersion": 4.7,
+            "position": [
+                48,
+                448
+            ],
+            "id": "9be845a3-3b41-4ff1-91c0-f1850bc7f404",
+            "name": "Add_Expense"
+        },
+        {
+            "parameters": {
+                "documentId": {
+                    "__rl": true,
+                    "value": "YOUR_SPREADSHEET_ID",
+                    "mode": "id"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "gid=0",
+                    "mode": "list",
+                    "cachedResultName": "Sheet1"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleSheetsTool",
+            "typeVersion": 4.7,
+            "position": [
+                160,
+                448
+            ],
+            "id": "0e32591d-64d6-45af-907e-e3ab1a975914",
+            "name": "Get Expenses"
+        },
+        {
+            "parameters": {
+                "folderId": "default",
+                "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}"
+            },
+            "type": "n8n-nodes-base.googleDocsTool",
+            "typeVersion": 2,
+            "position": [
+                528,
+                496
+            ],
+            "id": "6dec0d0d-b6e0-412a-83ca-d2d9f839468d",
+            "name": "Create notes file"
+        },
+        {
+            "parameters": {
+                "operation": "update",
+                "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+                "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+                "actionsUi": {
+                    "actionFields": [
+                        {
+                            "action": "insert",
+                            "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Old_Text', `The actual text content that the user wants\nto add to the existing Google document.\n\nInsert the text exactly as provided.\nDo not send escaped newline characters.\nPreserve existing document content.`, 'string') }}"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.googleDocsTool",
+            "typeVersion": 2,
+            "position": [
+                672,
+                496
+            ],
+            "id": "46099306-997b-41ce-8d6e-94a78dd833af",
+            "name": "Add notes in doc"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+                "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}"
+            },
+            "type": "n8n-nodes-base.googleDocsTool",
+            "typeVersion": 2,
+            "position": [
+                832,
+                496
+            ],
+            "id": "b6e01f0c-4bf3-42d1-9cb9-cfe75135761e",
+            "name": "Read notes form doc"
+        },
+        {
+            "parameters": {
+                "task": "YOUR_TASKLIST_ID",
+                "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+                "additionalFields": {}
+            },
+            "type": "n8n-nodes-base.googleTasksTool",
+            "typeVersion": 1,
+            "position": [
+                -384,
+                720
+            ],
+            "id": "cf3fe9ba-3b15-4b4a-80cc-1e1169347410",
+            "name": "Create a task in Google Tasks"
+        },
+        {
+            "parameters": {
+                "operation": "get",
+                "task": "YOUR_TASKLIST_ID",
+                "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+            },
+            "type": "n8n-nodes-base.googleTasksTool",
+            "typeVersion": 1,
+            "position": [
+                -256,
+                720
+            ],
+            "id": "8c925197-5656-41fa-8ace-505a12981694",
+            "name": "Get single task"
+        },
+        {
+            "parameters": {
+                "operation": "getAll",
+                "task": "YOUR_TASKLIST_ID",
+                "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+                "additionalFields": {}
+            },
+            "type": "n8n-nodes-base.googleTasksTool",
+            "typeVersion": 1,
+            "position": [
+                -112,
+                720
+            ],
+            "id": "39558df2-1790-4d7d-80f6-a303e19d228a",
+            "name": "Get multiple task"
+        },
+        {
+            "parameters": {
+                "operation": "delete",
+                "task": "YOUR_TASKLIST_ID",
+                "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+            },
+            "type": "n8n-nodes-base.googleTasksTool",
+            "typeVersion": 1,
+            "position": [
+                -192,
+                864
+            ],
+            "id": "2fb3d26a-2671-456c-8c1e-a0fd50a6a118",
+            "name": "Delete task"
+        }
+    ],
+    "pinData": {},
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google Gemini Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Simple Memory": {
+            "ai_memory": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_memory",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Agent": {
+            "main": [
+                [
+                    {
+                        "node": "Respond to Webhook",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Google search in SerpApi": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create an event in Google Calendar": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get an event in Google Calendar": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get many events in Google Calendar": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get single message gmail": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get messages gmail": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Send gmail": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Calculator": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Add_Expense": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get Expenses": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create notes file": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Add notes in doc": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Read notes form doc": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create a task in Google Tasks": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get single task": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get multiple task": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Delete task": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "active": false,
+    "settings": {
+        "executionOrder": "v1",
+        "binaryMode": "separate"
+    },
+    "tags": []
+}
